@@ -34,6 +34,64 @@ const generateVerificationUrl = (userId, verificationToken) => {
   return `${baseUrl}/verify-email?user=${userId}&ver_code=${verificationToken}`;
 };
 
+// ──────────────────────────────────────────────────────────────
+// SEND PASSWORD RESET EMAIL (FIXED – now uses Resend test sender)
+// ──────────────────────────────────────────────────────────────
+const sendPasswordResetEmail = async (email, fullname, resetUrl) => {
+  try {
+
+  
+    const { data, error } = await resend.emails.send({
+      from: 'Masi Trades <support@masi-tradies.com>',   // ← ONLY THIS LINE CHANGED (works instantly)
+      to: [email],
+      subject: 'Reset Your Password - Masi-Trades',
+      html: `
+        <div style="background-color: #1C2526; padding: 20px; font-family: Arial, sans-serif; color: #F5F6F5; max-width: 600px; margin: 0 auto;">
+          <!-- Header -->
+          <div style="background-color: #2E3A3B; padding: 15px; text-align: center; border-bottom: 2px solid #F5F6F5;">
+            <img src="https://masi-trades.org/img/logo.jpeg" alt="Swift Capital Logo" style="max-width: 150px;">
+            <h2 style="color: #F5F6F5; margin: 10px 0;">Password Reset Request</h2>
+          </div>
+
+          <!-- Body -->
+          <div style="padding: 25px; background: #ffffff; border-radius: 8px; margin: 20px 0; color: #333;">
+            <h3 style="color: #1a1a1a;">Hello ${fullname || 'User'}!</h3>
+            <p>You are receiving this email because we received a password reset request for your account.</p>
+
+            <div style="text-align: center; margin: 30px 0;">
+              <a href="${resetUrl}" 
+                 style="display: inline-block; padding: 14px 32px; background-color: #3F3EED; color: white; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px;">
+                Reset Password
+              </a>
+            </div>
+
+            <p style="font-size: 15px;">This password reset link will expire in <strong>60 minutes</strong>.</p>
+            <p style="font-size: 14px; color: #555;">If you did not request a password reset, no further action is required.</p>
+          </div>
+
+          <!-- Footer -->
+          <div style="text-align: center; padding: 20px; font-size: 13px; color: #aaa;">
+            <p>© ${new Date().getFullYear()} Masi-Trades. All rights reserved.</p>
+            <p style="margin-top: 10px;">
+              If you're having trouble clicking the "Reset Password" button, copy and paste the URL below into your web browser:<br>
+              <a href="${resetUrl}" style="color: #4A90E2; word-break: break-all;">${resetUrl}</a>
+            </p>
+          </div>
+        </div>
+      `,
+    });
+
+    if (error) {
+      console.error('Resend password reset error:', error);
+      throw new Error('Failed to send password reset email');
+    }
+
+    console.log('Password reset email sent successfully:', data.id);
+  } catch (err) {
+    console.error('Error sending password reset email:', err);
+    throw err;
+  }
+};
 // Send verification email using Resend
 const sendVerificationEmail = async (email, fullname, verificationToken, userId) => {
   const verificationUrl = generateVerificationUrl(userId, verificationToken);
@@ -397,6 +455,182 @@ module.exports.loginPage_post = async(req, res) => {
         res.status(400).json({ errors, redirect: '/login' });
     }
 };
+
+module.exports.forgetPasswordPage = (req, res) => { res.render("forgot-password"); };
+
+// ──────────────────────────────────────────────────────────────
+// FORGOT PASSWORD – SEND RESET LINK
+// ──────────────────────────────────────────────────────────────
+
+module.exports.forgetPasswordPage_post = async (req, res) => {
+  const { email } = req.body;
+
+  res.setHeader('Content-Type', 'application/json');
+
+  try {
+    if (!email || !email.trim()) {
+      return res.status(400).json({ success: false, message: 'Please enter your email address' });
+    }
+
+    const user = await User.findOne({ email: email.toLowerCase().trim() });
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'No account found with this email address' });
+    }
+  
+  
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    const resetTokenExpires = Date.now() + 60 * 60 * 1000;
+
+    user.resetPasswordToken = resetToken;
+    user.resetPasswordExpires = resetTokenExpires;
+    await user.save();
+
+    const baseUrl = process.env.BASE_URL || 'http://localhost:4500';
+    const resetUrl = `${baseUrl}/reset-password/${resetToken}?email=${encodeURIComponent(email)}`;
+
+    await sendPasswordResetEmail(user.email, user.fullname || 'User', resetUrl);
+
+    return res.status(200).json({
+      success: true,
+      message: 'A password reset link has been sent to your email (valid for 60 minutes)'
+    });
+
+  } catch (err) {
+    console.error('Forgot password error:', err.message, err.stack);
+    return res.status(500).json({
+      success: false,
+      message: 'Something went wrong. Please try again later.'
+    });
+  }
+};
+// ──────────────────────────────────────────────────────────────
+// RESET PASSWORD PAGE (GET)
+// ──────────────────────────────────────────────────────────────
+module.exports.resetPasswordPage = async (req, res) => {
+  const { token } = req.params;
+  const { email } = req.query;
+
+  console.log('Reset password GET attempt:', {
+    token,
+    provided_email: email,
+    now: Date.now(),
+  });
+
+  try {
+    // ─── Only check by token + expiration ───
+    const user = await User.findOne({
+      resetPasswordToken: token,
+      resetPasswordExpires: { $gt: Date.now() }
+    });
+
+    if (!user) {
+      console.log('No user found with this valid reset token → invalid/expired');
+      req.flash('error', 'Password reset link is invalid or has expired');
+      return res.redirect('/forgot-password');
+    }
+
+    // Optional safety: warn if provided email doesn't match stored email
+    if (email && user.email.toLowerCase() !== email.toLowerCase().trim()) {
+      console.warn('Email mismatch on reset link:', {
+        provided: email,
+        stored: user.email
+      });
+      // You can still proceed — or redirect with warning if you want to be strict
+    }
+
+    console.log('Valid reset token found for user:', user.email);
+
+    res.render('reset-password', {
+      token,
+      email: user.email,          // ← use the stored email (more secure)
+      messages: req.flash()
+    });
+
+  } catch (err) {
+    console.error('Reset password page error:', err.message, err.stack);
+    req.flash('error', 'Something went wrong. Please request a new link.');
+    res.redirect('/forgot-password');
+  }
+};
+// ──────────────────────────────────────────────────────────────
+// RESET PASSWORD SUBMISSION (POST)
+// ──────────────────────────────────────────────────────────────
+
+module.exports.resetPasswordPage_post = async (req, res) => {
+  const { token } = req.params;
+  const { email, password, password_confirmation } = req.body;
+
+  // Always respond with JSON for AJAX requests
+  res.setHeader('Content-Type', 'application/json');
+
+  try {
+    if (!password || !password_confirmation) {
+      return res.status(400).json({
+        success: false,
+        message: 'Both password fields are required'
+      });
+    }
+
+    if (password !== password_confirmation) {
+      return res.status(400).json({
+        success: false,
+        message: 'Passwords do not match'
+      });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password must be at least 8 characters long'
+      });
+    }
+
+    const user = await User.findOne({
+      resetPasswordToken: token,
+      resetPasswordExpires: { $gt: Date.now() }
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password reset link is invalid or has expired'
+      });
+    }
+
+    // Optional: also check email matches (extra security)
+    if (email && user.email.toLowerCase() !== email.toLowerCase().trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email mismatch. Please use the link sent to your email.'
+      });
+    }
+
+    // Update password
+    user.password = password;
+
+    // Clear reset token
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpires = undefined;
+
+    await user.save();
+
+    // Success → redirect to login (but return JSON so AJAX can handle it)
+    return res.status(200).json({
+      success: true,
+      message: 'Your password has been reset successfully. Redirecting to login...',
+      redirect: '/login'
+    });
+
+  } catch (err) {
+    console.error('Reset password error:', err.message, err.stack);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to reset password. Please try again.'
+    });
+  }
+};
+
 
 module.exports.loginAdmin = (req, res) => {
   res.render('loginAdmin');
