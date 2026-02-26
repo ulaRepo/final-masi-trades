@@ -40,7 +40,7 @@ const sendVerificationEmail = async (email, fullname, verificationToken, userId)
 
   try {
     const { data, error } = await resend.emails.send({
-      from: 'Support <support@masi-trades.org>',
+      from: 'Support <support@masi-tradies.com>',
       to: [email],
       subject: 'Verify Your Email - Masi-Trades',
       html: `
@@ -96,7 +96,7 @@ const sendWelcomeEmail = async (email, fullname, username, password, createdAt) 
 
   try {
     const { data, error } = await resend.emails.send({
-      from: 'Support <support@masi-trades.org>',
+      from: 'Support <support@masi-tradies.com>',
       to: [email],
       subject: 'Welcome to Masi-Trades',
       html: `
