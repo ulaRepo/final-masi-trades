@@ -63,7 +63,7 @@ app.use(flash());
 app.set('view engine', 'ejs');
 
 // DB config
-const db = 'mongodb+srv://marcelpolocha1:081358pius@cluster0.f9a85hv.mongodb.net/Finalmasitrade';
+const db = 'mongodb+srv://marcelpolocha1:081358pius@cluster0.f9a85hv.mongodb.net/victorymasitrade';
 mongoose
   .connect(db)
   .then(() => console.log('MongoDB Connected'))
@@ -208,7 +208,7 @@ io.on('connection', (socket) => {
     console.log('Client disconnected:', socket.id);
   });
 });
-
+// masi-tradies.com
 app.use(checkUser);
 app.use('/', require('./server/Route/indexRoute'));
 app.use('/', requireAuth, require('./server/Route/userRoute'));

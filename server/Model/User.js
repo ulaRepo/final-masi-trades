@@ -241,7 +241,7 @@ userSchema.statics.login = async function (email, password) {
   }
  
   if (user.isSuspended) {
-    throw Error('Your account is suspended. If you believe this is a mistake, please contact support at support@masi-trades.org.');
+    throw Error('Your account is suspended. If you believe this is a mistake, please contact support at support@masi-tradies.com.');
   }
   if (!user.isVerified) {
   throw Error('Your account is not verified. Please check your email and click the verification link, or create a new account.');

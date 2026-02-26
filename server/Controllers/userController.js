@@ -64,11 +64,11 @@ const sendVerificationEmail = async (email, fullname, verificationToken, userId)
           <div style="background-color: #2E3A3B; padding: 15px; border-top: 2px solid #F5F6F5; font-size: 14px;">
             <p style="margin: 0 0 10px; color: #F5F6F5;">© ${new Date().getFullYear()} Masi Trades. All rights reserved.</p>
             <div style="display: flex; justify-content: center; gap: 20px;">
-              <a href="mailto:support@masi-trades.org" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+              <a href="mailto:support@masi-tradies.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
                 <img src="https://img.icons8.com/ios-filled/24/4A90E2/email.png" alt="Email Icon" style="width: 20px; height: 20px;">
                 <span>Contact Support</span>
               </a>
-              <a href="masi-trades.org" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+              <a href="masi-tradies.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
                 <img src="https://img.icons8.com/ios-filled/24/4A90E2/globe.png" alt="Website Icon" style="width: 20px; height: 20px;">
                 <span>Visit Website</span>
               </a>
@@ -123,11 +123,11 @@ const sendWelcomeEmail = async (email, fullname, username, password, createdAt) 
           <div style="background-color: #2E3A3B; padding: 15px; border-top: 2px solid #F5F6F5; font-size: 14px;">
             <p style="margin: 0 0 10px; color: #F5F6F5;">© ${new Date().getFullYear()} Masi Trades. All rights reserved.</p>
             <div style="display: flex; justify-content: center; gap: 20px;">
-              <a href="mailto:support@masi-trades.org" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+              <a href="mailto:support@masi-tradies.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
                 <img src="https://img.icons8.com/ios-filled/24/4A90E2/email.png" alt="Email Icon" style="width: 20px; height: 20px;">
                 <span>Contact Support</span>
               </a>
-              <a href="masi-trades.org" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+              <a href="masi-tradies.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
                 <img src="https://img.icons8.com/ios-filled/24/4A90E2/globe.png" alt="Website Icon" style="width: 20px; height: 20px;">
                 <span>Visit Website</span>
               </a>
@@ -389,7 +389,7 @@ module.exports.loginPage_post = async(req, res) => {
         }// Handle custom errors
         if (err.message.includes('not verified')) {
         errors.email = 'Your account is not verified. Please check your email for the verification link or create a new account.';
-         } else if (err.message === 'Your account is suspended. If you believe this is a mistake, please contact support at support@masi-trades.org.') {
+         } else if (err.message === 'Your account is suspended. If you believe this is a mistake, please contact support at support@masi-tradies.com') {
             req.flash('error', err.message);
         } else {
             req.flash('error', 'An unexpected error occurred.');
