@@ -216,3 +216,4 @@ app.use('/', requireAuth, require('./server/Route/userRoute'));
 app.use('/', requireAuth, require('./server/Route/adminRoute'));
 
 server.listen(PORT, () => console.log(`Server running on ${PORT}`));
+

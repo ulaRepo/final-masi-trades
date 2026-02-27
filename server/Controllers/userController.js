@@ -11,6 +11,7 @@ const Upgrade = require("../Model/upgradeSchema")
 const Signal = require("../Model/signal")
 const Livetrading = require("../Model/livetradingSchema")
 const stockTrade   = require("../Model/stockTrade")
+const Notification   = require("../Model/Notification")
 const Affliate = require("../Model/affiliate")
 const jwt = require('jsonwebtoken');
 const { Resend } = require('resend');
