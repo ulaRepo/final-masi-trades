@@ -57,13 +57,26 @@
                                     </a>
                                     <!-- module logo end -->
 
-                                    <p class="uk-text-lead uk-margin-top uk-margin-remove-bottom"> Admin Log into your account</p>
+                                    <p class="uk-text-lead uk-margin-top uk-margin-remove-bottom">Admin Log into your account</p>
                                     <p class="uk-text-small uk-margin-remove-top uk-margin-medium-bottom">
                                         Don't have an account? <a href="/register"><b style="color:#3F3EED;">Register here</b></a>
                                     </p>
 
                                     <!-- login form begin -->
                                     <form class="uk-grid uk-form" id="loginForm" action="/login" method="POST">
+                                        <% if (typeof messages !== 'undefined' && messages.error) { %>
+  <div class="uk-alert-danger" data-uk-alert>
+    <a class="uk-alert-close" data-uk-close></a>
+    <p><%= messages.error %></p>
+  </div>
+<% } %>
+
+<% if (typeof messages !== 'undefined' && messages.success) { %>
+  <div class="uk-alert-success" data-uk-alert>
+    <a class="uk-alert-close" data-uk-close></a>
+    <p><%= messages.success %></p>
+  </div>
+<% } %>
                                         <div class="uk-margin-small uk-width-1-1 uk-inline">
                                             <span class="uk-form-icon uk-form-icon-flip fas fa-user fa-sm"></span>
                                             <input style="background-color:#0e121b;" 
@@ -92,6 +105,11 @@
                                             <label>
                                                 <input class="uk-checkbox uk-border-rounded" type="checkbox"> Remember me
                                             </label>
+                                        </div>
+
+                                        <!-- FORGOT PASSWORD LINK - added here -->
+                                        <div class="uk-margin-small uk-width-expand uk-text-small uk-text-right">
+                                            <a href="/forgot-password" style="color:#3F3EED;">Forgot your password?</a>
                                         </div>
 
                                         <div class="uk-margin-small uk-width-1-1">
