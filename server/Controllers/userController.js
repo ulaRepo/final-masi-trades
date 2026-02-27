@@ -1077,6 +1077,44 @@ module.exports.transactionsPage = async (req, res) => {
     }
 };
 
+
+
+module.exports.editPassPage_post = async (req, res) => {
+    try {
+        const { current_password, password, password_confirmation } = req.body;
+        const userId = req.params.id;
+
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ success: false, message: 'User not found' });
+        }
+
+        // Verify current password (plain text comparison - as per your schema)
+        if (current_password !== user.password) {
+            return res.status(401).json({ success: false, message: 'Current password is incorrect' });
+        }
+
+        // Validate new password
+        if (!password || password.length < 8) {
+            return res.status(400).json({ success: false, message: 'New password must be at least 8 characters long' });
+        }
+
+        if (password !== password_confirmation) {
+            return res.status(400).json({ success: false, message: 'New password and confirmation do not match' });
+        }
+
+        // Update password
+        user.password = password; // plain text - ideally hash it in production
+        await user.save();
+
+        return res.status(200).json({ success: true, message: 'Password changed successfully!' });
+
+    } catch (error) {
+        console.error('Password change error:', error);
+        return res.status(500).json({ success: false, message: 'Server error - failed to change password' });
+    }
+};
+
 module.exports.chatPage = async (req, res) => {
   try {
     const user = res.locals.user;

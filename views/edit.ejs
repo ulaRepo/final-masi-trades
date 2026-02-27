@@ -318,21 +318,36 @@
                         </div>
                       </div>
                       <div class="iq-card-body">
-                        <form id="changePasswordForm" method="post" action="/edit/<%= user._id %>">
+                        <form id="changePasswordForm" method="post" action="/editpass/<%= user._id %>">
                           <div class="form-group">
                             <label for="current_password" style="color: #B3B3B3;">Current Password:</label>
                             <a href="/forgot-password" class="float-right" style="color: #B3B3B3;">Forgot Password</a>
-                            <input type="password" class="form-control" name="current_password" required>
+                            <div class="input-group">
+                              <input type="password" class="form-control" id="current_password" name="current_password" required>
+                              <div class="input-group-append">
+                                <span class="input-group-text toggle-password" data-target="current_password"><i class="bi bi-eye"></i></span>
+                              </div>
+                            </div>
                           </div>
                           <div class="form-group">
-                            <label for="new_password" style="color: #B3B3B3;">New Password:</label>
-                            <input type="password" class="form-control" name="new_password" required>
+                            <label for="password" style="color: #B3B3B3;">New Password:</label>
+                            <div class="input-group">
+                              <input type="password" class="form-control" id="password" name="password" required>
+                              <div class="input-group-append">
+                                <span class="input-group-text toggle-password" data-target="password"><i class="bi bi-eye"></i></span>
+                              </div>
+                            </div>
                           </div>
                           <div class="form-group">
-                            <label for="verify_password" style="color: #B3B3B3;">Verify Password:</label>
-                            <input type="password" class="form-control" name="verify_password" required>
+                            <label for="password_confirmation" style="color: #B3B3B3;">Verify Password:</label>
+                            <div class="input-group">
+                              <input type="password" class="form-control" id="password_confirmation" name="password_confirmation" required>
+                              <div class="input-group-append">
+                                <span class="input-group-text toggle-password" data-target="password_confirmation"><i class="bi bi-eye"></i></span>
+                              </div>
+                            </div>
                           </div>
-                          <button type="submit" name="changepassword" class="btn btn-primary mr-2">Submit</button>
+                          <button type="submit" class="btn btn-primary mr-2">Submit</button>
                           <button type="reset" class="btn btn-danger">Cancel</button>
                         </form>
                       </div>
@@ -505,8 +520,8 @@
     <script src="js/custom.js"></script>
     
     <script type="text/javascript" src="nt/nt.js"></script>
-	<script type="text/javascript" src="nt/f.js"></script>
-	
+    <script type="text/javascript" src="nt/f.js"></script>
+    
  <script>
     // Handle form submissions with AJAX
     const forms = [
@@ -598,6 +613,95 @@
           document.querySelector('.profile-pic').src = event.target.result;
         };
         reader.readAsDataURL(file);
+      }
+    });
+  </script>
+
+  <!-- CHANGE PASSWORD SCRIPT (extracted & integrated from your editPassword template) -->
+  <script>
+    // Password visibility toggle for change password fields
+    document.querySelectorAll('.toggle-password').forEach(toggle => {
+      toggle.addEventListener('click', function () {
+        const targetId = this.getAttribute('data-target');
+        const input = document.getElementById(targetId);
+        const icon = this.querySelector('i');
+        
+        if (input.type === 'password') {
+          input.type = 'text';
+          icon.classList.remove('bi-eye');
+          icon.classList.add('bi-eye-slash');
+        } else {
+          input.type = 'password';
+          icon.classList.remove('bi-eye-slash');
+          icon.classList.add('bi-eye');
+        }
+      });
+    });
+
+    // Password Change AJAX with SweetAlert (exact logic from your template)
+    document.getElementById('changePasswordForm')?.addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const form = this;
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const originalText = submitBtn.innerHTML;
+
+      const current = document.getElementById('current_password').value.trim();
+      const newPass = document.getElementById('password').value.trim();
+      const confirmPass = document.getElementById('password_confirmation').value.trim();
+
+      // Client-side validation
+      if (!current) {
+        return Swal.fire({ icon: 'warning', title: 'Missing Field', text: 'Please enter your current password' });
+      }
+      if (!newPass || newPass.length < 8) {
+        return Swal.fire({ icon: 'warning', title: 'Weak Password', text: 'New password must be at least 8 characters long' });
+      }
+      if (newPass !== confirmPass) {
+        return Swal.fire({ icon: 'error', title: 'Password Mismatch', text: 'New password and confirmation do not match' });
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Changing...';
+
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData);
+
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+
+        if (result.success) {
+          Swal.fire({
+            icon: 'success',
+            title: 'Success!',
+            text: result.message || 'Password changed successfully!',
+            timer: 2500,
+            showConfirmButton: false
+          }).then(() => {
+            location.reload();
+          });
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: result.message || 'Failed to change password'
+          });
+        }
+      } catch (err) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Network Error',
+          text: 'Could not connect to the server'
+        });
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
       }
     });
   </script>

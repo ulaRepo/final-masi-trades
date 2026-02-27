@@ -67,6 +67,8 @@ router.get('/edit/:id', userController.editProfilePage);
 router.post('/edit/:id', upload.single('changepicture'), userController.editProfilePage_post);
 router.get('/transactions/:id', userController.transactionsPage);
 
+router.post('/editpass/:id',userController.editPassPage_post);
+
 // New chat route
 router.get('/chat', userController.chatPage);
 router.post('/chat/:id', upload.single('chatImage'), userController.chatPage_post);
