@@ -230,6 +230,10 @@ const userSchema = new mongoose.Schema({
   state: {
     type: String,
   },
+  role: {
+     type: String,
+     default:["user, admin"]
+  }
 }, { timestamps: true });
 
 // // Hash password before saving
