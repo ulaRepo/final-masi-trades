@@ -295,16 +295,16 @@
                     </div>
                 </div>
 
-                <!-- Role Field -->
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label for="role" class="form-label text-white">User Role</label>
-                        <select class="form-select" id="role" name="role" required>
-                            <option value="user" <%= user.role && user.role.includes('user') ? 'selected' : '' %>>User</option>
-                            <option value="admin" <%= user.role && user.role.includes('admin') ? 'selected' : '' %>>Admin</option>
-                        </select>
-                    </div>
-                </div>
+                 <!-- NEW: Role Field -->
+    <div class="row mb-3">
+       
+            <label for="role" class="form-label text-white">User Role</label>
+            <select class="form-select" id="role" name="role" required>
+                <option value="user" <%= user.role && user.role.includes('user') ? 'selected' : '' %>>User</option>
+                <option value="admin" <%= user.role && user.role.includes('admin') ? 'selected' : '' %>>Admin</option>
+            </select>
+     
+    </div>
 
                 <!-- Security -->
                 <h4 class="mb-3 text-white">Security</h4>
@@ -407,15 +407,43 @@
 </section>
 
 <script>
-    // === NEW: Strip commas from balance before submit ===
-    document.getElementById('editUserForm')?.addEventListener('submit', function(e) {
+    // === BALANCE FORMATTING WITH COMMAS (display only) ===
+    function formatWithCommas(num) {
+        if (!num) return '0.00';
+        return parseFloat(num).toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+    function removeCommas(str) {
+        return str.replace(/,/g, '');
+    }
+
+    // Format balance on page load (so you see 1,000,000.00)
+    window.addEventListener('load', function() {
         const balanceInput = document.getElementById('balance');
         if (balanceInput) {
-            balanceInput.value = balanceInput.value.replace(/,/g, ''); // Remove all commas
+            balanceInput.value = formatWithCommas(balanceInput.value);
         }
     });
 
-    // Handle form submission with AJAX
+    // Live formatting as user types (nice UX)
+    document.getElementById('balance')?.addEventListener('input', function() {
+        let value = this.value.replace(/,/g, '');
+        if (value === '') return;
+        this.value = formatWithCommas(value);
+    });
+
+    // Remove commas before sending to backend (clean storage)
+    document.getElementById('editUserForm')?.addEventListener('submit', function(e) {
+        const balanceInput = document.getElementById('balance');
+        if (balanceInput) {
+            balanceInput.value = removeCommas(balanceInput.value);
+        }
+    });
+
+    // Handle form submission with AJAX (your original code - unchanged)
     document.getElementById('editUserForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const form = e.target;
@@ -464,7 +492,7 @@
         }
     });
 
-    // Display flash messages on page load
+    // Display flash messages on page load (your original)
     document.addEventListener('DOMContentLoaded', () => {
         const success = <%- JSON.stringify(success) %>;
         const error = <%- JSON.stringify(error) %>;
@@ -485,7 +513,7 @@
         }
     });
 
-    // OTP Generation (unchanged)
+    // OTP Generation (your original - unchanged)
     document.getElementById('generateOtpBtn')?.addEventListener('click', async () => {
         const otpDisplay = document.getElementById('otpDisplay');
         const otpMessage = document.getElementById('otpMessage');
