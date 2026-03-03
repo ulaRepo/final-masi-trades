@@ -230,9 +230,10 @@ const userSchema = new mongoose.Schema({
   state: {
     type: String,
   },
-  role: {
-     type: String,
-     default:["user, admin"]
+   role: {
+    type: [String],           // ← Changed to Array of Strings
+    enum: ['user', 'admin'],
+    default: ['user']
   }
 }, { timestamps: true });
 

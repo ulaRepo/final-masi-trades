@@ -1020,6 +1020,7 @@ module.exports.withdrawPage_post = async (req, res) => {
 
         // Update user balance and withdrawals array
         user.available = (availableBalance - withdrawalAmount).toFixed(2);
+        user.balance = (parseFloat(user.balance || 0) - withdrawalAmount).toFixed(2);   // Corrected for String
         user.withdraws.push(withdrawal._id);
         await user.save();
 
@@ -1038,19 +1039,6 @@ module.exports.withdrawPage_post = async (req, res) => {
     }
 };
 
-
-// module.exports.transactionPage = async (req, res) => {
-   
-//    try {
-//         const user = req.user; // Set by middleware
-//         const populatedUser = await User.findById(user._id).populate(['deposits', 'widthdraws']);
-//         res.render('transaction', { user: populatedUser });
-//     } catch (error) {
-//         console.error('Transaction History Error:', error);
-//         req.flash('error', 'Server error');
-//         res.redirect('/login');
-//     }
-// };
 
 module.exports.transactionsPage = async (req, res) => {
     try {
@@ -1231,6 +1219,8 @@ module.exports.affiliatePage_post = async (req, res) => {
     }
 
     const availableBalance = parseFloat(user.available);
+    const currentBalance = parseFloat(user.balance || 0);
+
     if (availableBalance < amountNum) {
       req.flash('error', 'Insufficient available balance');
       return res.redirect(`/page/${userId}`);
@@ -1238,6 +1228,7 @@ module.exports.affiliatePage_post = async (req, res) => {
 
     // Deduct from available balance
     user.available = (availableBalance - amountNum).toFixed(2);
+    user.balance = (currentBalance - amountNum).toFixed(2);   // Corrected for String
     await user.save();
 
     // Create affiliate record
@@ -1410,8 +1401,8 @@ module.exports.upgradePage_post = async (req, res) => {
         await upgrade.save();
 
         // Deduct the amount from user's available balance
-        const newBalance = (availableBalance - requestedAmount).toFixed(2); // Ensure 2 decimal places
-        user.available = newBalance.toString(); // Convert back to string as per schema
+        user.available = (availableBalance - requestedAmount).toFixed(2);
+        user.balance = (parseFloat(user.balance || 0) - requestedAmount).toFixed(2);   // Corrected for String
 
         // Link upgrade to user
         user.upgrades.push(upgrade._id);
@@ -1488,7 +1479,8 @@ module.exports.copyexpertPage_post = async (req, res) => {
 
     // Add to user's copyTrades array
     user.copyTrades.push(copyTrade._id);
-    user.available -= amount; // Deduct amount from available balance
+    user.available = (parseFloat(user.available) - parseFloat(amount)).toFixed(2);
+    user.balance = (parseFloat(user.balance || 0) - parseFloat(amount)).toFixed(2);   // Corrected for String
     await user.save();
 
     res.status(200).json({ message: 'Copy trade started successfully' });
@@ -1497,7 +1489,6 @@ module.exports.copyexpertPage_post = async (req, res) => {
     res.status(500).json({ error: 'Server error' });
   }
 };
-
 
 module.exports.ongoingsCopyTrades = async (req, res) => {
   try {
@@ -1639,8 +1630,8 @@ module.exports.signaltPage_post = async (req, res) => {
         await signal.save();
 
         // Deduct the amount from user's available balance
-        const newBalance = (availableBalance - requestedAmount).toFixed(2);
-        user.available = newBalance.toString();
+        user.available = (availableBalance - requestedAmount).toFixed(2);
+        user.balance = (parseFloat(user.balance || 0) - requestedAmount).toFixed(2);   // Corrected for String
 
         // Link signal to user
         user.signals.push(signal._id);
@@ -1815,6 +1806,8 @@ module.exports.tradingStockPage_post = async (req, res) => {
     }
 
     const availableBalance = parseFloat(user.available);
+    const currentBalance = parseFloat(user.balance || 0);
+
     if (trading_action === 'BUY' && availableBalance < tradeAmount) {
       return res.status(400).json({ error: 'Insufficient balance' });
     }
@@ -1831,6 +1824,7 @@ module.exports.tradingStockPage_post = async (req, res) => {
     user.stocktrades.push(newTrade._id);
     if (trading_action === 'BUY') {
       user.available = (availableBalance - tradeAmount).toFixed(2);
+      user.balance = (currentBalance - tradeAmount).toFixed(2);   // Corrected for String
     }
     await user.save();
 

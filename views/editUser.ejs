@@ -213,10 +213,10 @@
                 <!-- Account Information -->
                 <h4 class="mb-3 text-white">Account Information</h4>
                 <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label for="balance" class="form-label text-white">Balance</label>
-                        <input type="number" step="0.01" class="form-control" id="balance" name="balance" value="<%= user.balance %>">
-                    </div>
+                       <div class="col-md-6">
+            <label for="balance" class="form-label text-white">Balance</label>
+            <input type="text" class="form-control" id="balance" name="balance" value="<%= user.balance %>" required>
+        </div>
                     <div class="col-md-6">
                         <label for="available" class="form-label text-white">Available Balance</label>
                         <input type="text" class="form-control" id="available" name="available" value="<%= user.available %>">
@@ -294,6 +294,17 @@
                         </select>
                     </div>
                 </div>
+
+                 <!-- NEW: Role Field -->
+    <div class="row mb-3">
+       
+            <label for="role" class="form-label text-white">User Role</label>
+            <select class="form-select" id="role" name="role" required>
+                <option value="user" <%= user.role.includes('user') ? 'selected' : '' %>>User</option>
+                <option value="admin" <%= user.role.includes('admin') ? 'selected' : '' %>>Admin</option>
+            </select>
+     
+    </div>
 
                 <!-- Security -->
                 <h4 class="mb-3 text-white">Security</h4>

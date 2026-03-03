@@ -9,7 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#313131">
     <!-- Site Properties -->
-    <title>Sign In - Masi-trades</title>
+    <title>Admin Sign In - Masi-trades</title>
     <link rel="shortcut icon" href="/img/cfc-markets-logo.png" type="image/x-icon">
     <link rel="apple-touch-icon-precomposed" href="img/cfc-markets-logo.png">
 
@@ -63,20 +63,21 @@
                                     </p>
 
                                     <!-- login form begin -->
-                                    <form class="uk-grid uk-form" id="loginForm" action="/login" method="POST">
+                                    <form class="uk-grid uk-form" id="loginForm" action="/loginAdmin" method="POST">
                                         <% if (typeof messages !== 'undefined' && messages.error) { %>
-  <div class="uk-alert-danger" data-uk-alert>
-    <a class="uk-alert-close" data-uk-close></a>
-    <p><%= messages.error %></p>
-  </div>
-<% } %>
+                                        <div class="uk-alert-danger" data-uk-alert>
+                                            <a class="uk-alert-close" data-uk-close></a>
+                                            <p><%= messages.error %></p>
+                                        </div>
+                                        <% } %>
 
-<% if (typeof messages !== 'undefined' && messages.success) { %>
-  <div class="uk-alert-success" data-uk-alert>
-    <a class="uk-alert-close" data-uk-close></a>
-    <p><%= messages.success %></p>
-  </div>
-<% } %>
+                                        <% if (typeof messages !== 'undefined' && messages.success) { %>
+                                        <div class="uk-alert-success" data-uk-alert>
+                                            <a class="uk-alert-close" data-uk-close></a>
+                                            <p><%= messages.success %></p>
+                                        </div>
+                                        <% } %>
+
                                         <div class="uk-margin-small uk-width-1-1 uk-inline">
                                             <span class="uk-form-icon uk-form-icon-flip fas fa-user fa-sm"></span>
                                             <input style="background-color:#0e121b;" 
@@ -107,7 +108,7 @@
                                             </label>
                                         </div>
 
-                                        <!-- FORGOT PASSWORD LINK - added here -->
+                                        <!-- FORGOT PASSWORD LINK -->
                                         <div class="uk-margin-small uk-width-expand uk-text-small uk-text-right">
                                             <a href="/forgot-password" style="color:#3F3EED;">Forgot your password?</a>
                                         </div>
@@ -155,7 +156,7 @@
             const password = form.password.value;
 
             try {
-                const res = await fetch('/login', {
+                const res = await fetch('/loginAdmin', {
                     method: 'POST',
                     body: JSON.stringify({ email, password }),
                     headers: { 'Content-Type': 'application/json' }
@@ -168,6 +169,17 @@
                     if (data.errors.email) emailError.textContent = data.errors.email;
                     if (data.errors.password) passwordError.textContent = data.errors.password;
 
+                    // Handle admin role rejection
+                    if (data.errors.email && data.errors.email.includes('Admin access only')) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Access Denied',
+                            text: 'Admin privileges required. Only admins can log in here.',
+                            confirmButtonColor: '#3F3EED'
+                        });
+                        return;
+                    }
+
                     // Show general error via SweetAlert if no specific field errors
                     if (!data.errors.email && !data.errors.password) {
                         Swal.fire({
@@ -179,9 +191,8 @@
                     }
                 }
 
-                // Check for flash-like errors from server (via req.flash in controller)
+                // Check for flash-like errors from server
                 if (res.status === 400 && !data.user) {
-                    // If backend used req.flash, it might not be in JSON, but we can handle known cases
                     let errorMsg = 'An error occurred. Please try again.';
                     if (data.errors && typeof data.errors === 'string') {
                         errorMsg = data.errors;
