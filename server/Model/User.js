@@ -56,8 +56,8 @@ const userSchema = new mongoose.Schema({
     type: String,
   },
   balance: {
-    type: Number,
-    default: 0,
+    type: String,
+    default: '0.00',
   },
   available: {
     type: String,
@@ -230,8 +230,8 @@ const userSchema = new mongoose.Schema({
   state: {
     type: String,
   },
-   role: {
-    type: [String],           // ← Changed to Array of Strings
+  role: {
+    type: [String],
     enum: ['user', 'admin'],
     default: ['user']
   }
@@ -245,7 +245,6 @@ const userSchema = new mongoose.Schema({
 //   next();
 // });
 
-// Static login method
 // Static login method with plain text password comparison
 userSchema.statics.login = async function (email, password) {
   const user = await this.findOne({ email });

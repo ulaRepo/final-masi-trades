@@ -213,10 +213,10 @@
                 <!-- Account Information -->
                 <h4 class="mb-3 text-white">Account Information</h4>
                 <div class="row mb-3">
-                       <div class="col-md-6">
-            <label for="balance" class="form-label text-white">Balance</label>
-            <input type="text" class="form-control" id="balance" name="balance" value="<%= user.balance %>" required>
-        </div>
+                    <div class="col-md-6">
+                        <label for="balance" class="form-label text-white">Balance</label>
+                        <input type="text" class="form-control" id="balance" name="balance" value="<%= user.balance %>" required>
+                    </div>
                     <div class="col-md-6">
                         <label for="available" class="form-label text-white">Available Balance</label>
                         <input type="text" class="form-control" id="available" name="available" value="<%= user.available %>">
@@ -295,16 +295,16 @@
                     </div>
                 </div>
 
-                 <!-- NEW: Role Field -->
-    <div class="row mb-3">
-       
-            <label for="role" class="form-label text-white">User Role</label>
-            <select class="form-select" id="role" name="role" required>
-                <option value="user" <%= user.role.includes('user') ? 'selected' : '' %>>User</option>
-                <option value="admin" <%= user.role.includes('admin') ? 'selected' : '' %>>Admin</option>
-            </select>
-     
-    </div>
+                <!-- Role Field -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="role" class="form-label text-white">User Role</label>
+                        <select class="form-select" id="role" name="role" required>
+                            <option value="user" <%= user.role && user.role.includes('user') ? 'selected' : '' %>>User</option>
+                            <option value="admin" <%= user.role && user.role.includes('admin') ? 'selected' : '' %>>Admin</option>
+                        </select>
+                    </div>
+                </div>
 
                 <!-- Security -->
                 <h4 class="mb-3 text-white">Security</h4>
@@ -407,6 +407,14 @@
 </section>
 
 <script>
+    // === NEW: Strip commas from balance before submit ===
+    document.getElementById('editUserForm')?.addEventListener('submit', function(e) {
+        const balanceInput = document.getElementById('balance');
+        if (balanceInput) {
+            balanceInput.value = balanceInput.value.replace(/,/g, ''); // Remove all commas
+        }
+    });
+
     // Handle form submission with AJAX
     document.getElementById('editUserForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -419,7 +427,7 @@
             const formData = new URLSearchParams(new FormData(form));
             const response = await Promise.race([
                 fetch(form.action, {
-                    method: 'POST', // Using POST with _method=PUT
+                    method: 'POST',
                     body: formData,
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
                 }),
@@ -477,7 +485,7 @@
         }
     });
 
-    // OTP Generation (Placeholder - requires backend endpoint)
+    // OTP Generation (unchanged)
     document.getElementById('generateOtpBtn')?.addEventListener('click', async () => {
         const otpDisplay = document.getElementById('otpDisplay');
         const otpMessage = document.getElementById('otpMessage');

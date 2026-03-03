@@ -314,10 +314,21 @@ module.exports.editUser_post = async (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    // Update balance as String
-    if (balance !== undefined) {
-      user.balance = parseFloat(balance).toFixed(2);
-    }
+    // === CLEAN BALANCE & ALL MONETARY FIELDS (supports commas like 1,250.00) ===
+    const cleanMoney = (val) => {
+      if (val === undefined || val === null || val === '') return '0.00';
+      // Remove commas and any non-numeric characters except decimal point
+      const cleaned = String(val).replace(/[^0-9.-]+/g, '');
+      const num = parseFloat(cleaned);
+      return isNaN(num) ? '0.00' : num.toFixed(2);
+    };
+
+    user.balance = cleanMoney(balance);
+    user.available = cleanMoney(available);
+    user.activeDeposit = cleanMoney(activeDeposit);
+    user.profit = cleanMoney(profit);
+    user.totalEarning = cleanMoney(totalEarning);
+    user.totalWidthdraw = cleanMoney(totalWidthdraw);
 
     // Other fields...
     user.fullname = fullname;
@@ -327,11 +338,6 @@ module.exports.editUser_post = async (req, res) => {
     user.currency = currency;
     user.country = country;
     user.city = city;
-    user.available = available;
-    user.activeDeposit = activeDeposit;
-    user.profit = profit;
-    user.totalEarning = totalEarning;
-    user.totalWidthdraw = totalWidthdraw;
     user.zip_code = zip_code || 'None';
     user.address = address || 'None';
     user.isVerified = isVerified === 'true';
@@ -339,12 +345,12 @@ module.exports.editUser_post = async (req, res) => {
     user.verifiedStatus = verifiedStatus || 'not Verified!';
     user.isSuspended = isSuspended === 'true';
     user.session = session || '0/0';
-    user.prog = prog;
+    user.prog = parseFloat(prog) || 0;
     user.signalProg = signalProg;
     user.progPlus = progPlus;
     user.progMinus = progMinus;
 
-    // NEW: Role update
+    // Role update
     if (role && ['user', 'admin'].includes(role)) {
       user.role = [role];
     }
@@ -357,7 +363,7 @@ module.exports.editUser_post = async (req, res) => {
     });
   } catch (error) {
     console.error('Error in editUser_post:', error);
-    return res.status(500).json({ error: 'Failed to update user' });
+    return res.status(500).json({ error: 'Failed to update user: ' + error.message });
   }
 };
 
