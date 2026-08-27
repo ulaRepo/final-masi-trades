@@ -169,7 +169,6 @@ const sendSuspensionEmailResend = async (email, fullname, isSuspended) => {
   }
 };
 
-
 module.exports.adminPage = async (req, res) => {
   let perPage = 100;
   let page = parseInt(req.query.page) || 1;
@@ -178,7 +177,9 @@ module.exports.adminPage = async (req, res) => {
   let status = req.query.status || 'all';
 
   try {
-    let query = {};
+    // Only fetch users who have completed email verification
+    let query = { isVerified: true };
+
     if (status === 'active') {
       query.isSuspended = false;
     } else if (status === 'suspended') {
@@ -227,6 +228,64 @@ module.exports.adminPage = async (req, res) => {
     });
   }
 };
+
+// module.exports.adminPage = async (req, res) => {
+//   let perPage = 100;
+//   let page = parseInt(req.query.page) || 1;
+//   let sort = req.query.sort || 'createdAt';
+//   let order = req.query.order || 'desc';
+//   let status = req.query.status || 'all';
+
+//   try {
+//     let query = {};
+//     if (status === 'active') {
+//       query.isSuspended = false;
+//     } else if (status === 'suspended') {
+//       query.isSuspended = true;
+//     }
+
+//     let sortField = sort;
+//     if (sort === 'fullname') {
+//       sortField = 'fullname'; // Matches schema field
+//     } else if (sort === 'tel') {
+//       sortField = 'tel';
+//     } else if (sort === 'index') {
+//       sortField = 'createdAt';
+//     }
+
+//     const users = await User.find(query)
+//       .sort({ [sortField]: order === 'asc' ? 1 : -1 })
+//       .skip(perPage * (page - 1))
+//       .limit(perPage)
+//       .lean(); // Use lean() for better performance
+
+//     const count = await User.countDocuments(query);
+
+//     res.render('adminDashboard', {
+//       users,
+//       page,
+//       totalPages: Math.ceil(count / perPage),
+//       sort,
+//       order,
+//       status,
+//       success: req.flash('success'),
+//       error: req.flash('error')
+//     });
+//   } catch (error) {
+//     console.error('Error in adminPage:', error);
+//     req.flash('error', 'Failed to load users');
+//     res.render('adminDashboard', {
+//       users: [],
+//       page: 1,
+//       totalPages: 1,
+//       sort: 'createdAt',
+//       order: 'desc',
+//       status: 'all',
+//       success: req.flash('success'),
+//       error: req.flash('error')
+//     });
+//   }
+// };
 
 
 
@@ -796,20 +855,6 @@ module.exports.allAffiliates = async (req, res) => {
   }
 };
 
-// module.exports.viewAffiliate = async (req, res) => {
-//   try {
-//     const affiliate = await Affliate.findById(req.params.id).populate('owner').lean();
-//     if (!affiliate) {
-//       req.flash('error', 'Affiliate not found');
-//       return res.redirect('/all-affiliates');
-//     }
-//     res.render('viewAffiliate', { affiliate, success: req.flash('success'), error: req.flash('error') });
-//   } catch (error) {
-//     console.error('Error in viewAffiliate:', error);
-//     req.flash('error', 'Failed to load affiliate details');
-//     res.redirect('/all-affiliates');
-//   }
-// };
 
 module.exports.deleteAffiliate = async (req, res) => {
   try {
@@ -1036,52 +1081,6 @@ module.exports.editUserCopyTradePage = async (req, res) => {
     res.redirect('/user-copytrades');
   }
 };
-
-// module.exports.updateUserCopyTrade = async (req, res) => {
-//   try {
-//     const copyTradeId = req.params.id;
-//     if (!mongoose.Types.ObjectId.isValid(copyTradeId)) {
-//       req.flash('error', 'Invalid copy trade ID');
-//       return res.redirect('/user-copytrades');
-//     }
-
-//     const copyTrade = await CopyTrade.findById(copyTradeId);
-//     if (!copyTrade || !copyTrade.owner) {
-//       req.flash('error', 'User copy trade not found');
-//       return res.redirect('/user-copytrades');
-//     }
-
-//     const { amount, duration, status } = req.body;
-
-//     // Validate inputs
-//     const amountNum = parseFloat(amount);
-//     const durationNum = parseInt(duration);
-//     if (isNaN(amountNum) || amountNum <= 0) {
-//       throw new Error('Amount must be a positive number');
-//     }
-//     if (isNaN(durationNum) || durationNum <= 0) {
-//       throw new Error('Duration must be a positive number');
-//     }
-//     if (!['ongoing', 'completed', 'cancelled'].includes(status)) {
-//       throw new Error('Invalid status');
-//     }
-
-//     // Update fields
-//     copyTrade.amount = amountNum;
-//     copyTrade.duration = durationNum;
-//     copyTrade.status = status;
-//     copyTrade.startDate = new Date();
-//     copyTrade.endDate = new Date(new Date().setDate(new Date().getDate() + durationNum));
-
-//     await copyTrade.save();
-//     req.flash('success', 'User copy trade updated successfully');
-//     res.redirect('/user-copytrades');
-//   } catch (error) {
-//     console.error('Error updating user copy trade:', error);
-//     req.flash('error', `Error updating user copy trade: ${error.message}`);
-//     res.redirect(`/edit-user-copytrade/${req.params.id}`);
-//   }
-// };
 
 module.exports.updateUserCopyTrade = async (req, res) => {
   try {
