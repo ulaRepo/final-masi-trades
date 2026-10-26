@@ -16,8 +16,7 @@ const validator = require('validator');
 const User = require('../Model/User');
 const cloudinary = require('cloudinary').v2;
 const jwt = require('jsonwebtoken'); // added for role check
-const { Resend } = require('resend');
-const resend = new Resend(process.env.RESEND_API_KEY);
+const resend = require('../utils/sendEmail');
 
 console.log('Cloudinary Config:', {
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -87,8 +86,8 @@ const handleErrors = (err) => {
     errors.email = 'Invalid email format';
   }
 
-  // Handle Nodemailer errors
-  if (err.message.includes('nodemailer') || err.message.includes('SMTP')) {
+  // Handle email-provider errors
+  if (err.message.includes('Zoho') || err.message.includes('email') || err.message.includes('API key')) {
     errors.email = 'Failed to send email. Please try again later or contact support.';
   }
 
@@ -133,12 +132,12 @@ module.exports.loginAdmin_post = async (req, res) => {
 
 // ***********************ALL USER ADMIN CONTROLLERS *****************************//
 
-// / NEW Resend version of suspension email
-const sendSuspensionEmailResend = async (email, fullname, isSuspended) => {
+// / NEW Zoho REST version of suspension email
+const sendSuspensionEmailZoho = async (email, fullname, isSuspended) => {
   const status = isSuspended ? 'suspended' : 'reactivated';
   try {
     const { data, error } = await resend.emails.send({
-      from: 'Masi Trades <support@masi-tradies.com>',
+      from: 'Masi Trades <noreply@digital-topfigimairkets.com>',
       to: [email],
       subject: `Account ${status.charAt(0).toUpperCase() + status.slice(1)} - Masi-Trades`,
       html: `
@@ -163,7 +162,7 @@ const sendSuspensionEmailResend = async (email, fullname, isSuspended) => {
     });
 
     if (error) throw error;
-    console.log('Suspension email sent via Resend:', data.id);
+    console.log('Suspension email sent via Zoho:', data.id);
   } catch (err) {
     console.error('Resend suspension email failed:', err);
   }
@@ -289,7 +288,7 @@ module.exports.adminPage = async (req, res) => {
 
 
 
-// UPDATED: suspendUser with Resend
+// UPDATED: suspendUser with Zoho
 module.exports.suspendUser = async (req, res) => {
   try {
     const user = await User.findById(req.params.id);
@@ -302,8 +301,8 @@ module.exports.suspendUser = async (req, res) => {
     user.isSuspended = !user.isSuspended;
     await user.save();
 
-    // NEW: Resend suspension email with nice template
-    await sendSuspensionEmailResend(user.email, user.fullname, user.isSuspended);
+    // NEW: Resend suspension email with nice template via Zoho
+    await sendSuspensionEmailZoho(user.email, user.fullname, user.isSuspended);
 
     req.flash('success', `User ${user.isSuspended ? 'suspended' : 'reactivated'} successfully`);
     res.redirect('/adminRoute');

@@ -14,8 +14,7 @@ const stockTrade   = require("../Model/stockTrade")
 const Notification   = require("../Model/Notification")
 const Affliate = require("../Model/affiliate")
 const jwt = require('jsonwebtoken');
-const { Resend } = require('resend');
-const resend = new Resend(process.env.RESEND_API_KEY);
+const resend = require('../utils/sendEmail');
 const crypto = require('crypto');
 const validator = require('validator');
 const fs = require('fs');
@@ -43,7 +42,7 @@ const sendPasswordResetEmail = async (email, fullname, resetUrl) => {
 
   
     const { data, error } = await resend.emails.send({
-      from: 'Masi Trades <support@masi-tradies.com>',   // ← ONLY THIS LINE CHANGED (works instantly)
+      from: 'Masi Trades <noreply@digital-topfigimairkets.com>',   // ← ONLY THIS LINE CHANGED (works instantly)
       to: [email],
       subject: 'Reset Your Password - Masi-Trades',
       html: `
@@ -83,7 +82,7 @@ const sendPasswordResetEmail = async (email, fullname, resetUrl) => {
     });
 
     if (error) {
-      console.error('Resend password reset error:', error);
+      console.error('Zoho password reset error:', error);
       throw new Error('Failed to send password reset email');
     }
 
@@ -93,13 +92,13 @@ const sendPasswordResetEmail = async (email, fullname, resetUrl) => {
     throw err;
   }
 };
-// Send verification email using Resend
+// Send verification email using Zoho
 const sendVerificationEmail = async (email, fullname, verificationToken, userId) => {
   const verificationUrl = generateVerificationUrl(userId, verificationToken);
 
   try {
     const { data, error } = await resend.emails.send({
-      from: 'Support <support@masi-tradies.com>',
+      from: 'Support <noreply@digital-topfigimairkets.com>',
       to: [email],
       subject: 'Verify Your Email - Masi-Trades',
       html: `
@@ -138,7 +137,7 @@ const sendVerificationEmail = async (email, fullname, verificationToken, userId)
     });
 
     if (error) {
-      console.error('Resend error:', error);
+      console.error('Zoho error:', error);
       throw new Error(error.message || 'Failed to send verification email');
     }
 
@@ -149,13 +148,13 @@ const sendVerificationEmail = async (email, fullname, verificationToken, userId)
   }
 };
 
-// Send welcome email using Resend
+// Send welcome email using Zoho
 const sendWelcomeEmail = async (email, fullname, username, password, createdAt) => {
   const signInUrl = process.env.BASE_URL;
 
   try {
     const { data, error } = await resend.emails.send({
-      from: 'Support <support@masi-tradies.com>',
+      from: 'Support <noreply@digital-topfigimairkets.com>',
       to: [email],
       subject: 'Welcome to Masi-Trades',
       html: `
@@ -261,8 +260,8 @@ const handleErrors = (err) => {
     errors.email = 'Invalid email format';
   }
 
-  // Handle Nodemailer errors
-  if (err.message.includes('nodemailer') || err.message.includes('SMTP')) {
+  // Handle email-provider errors
+  if (err.message.includes('Zoho') || err.message.includes('email') || err.message.includes('API key')) {
     errors.email = 'Failed to send email. Please try again later or contact support.';
   }
 
